@@ -1,0 +1,146 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#14313b;--dark:#0a2632;--gold:#ffc571;--paper:#faf2df;--mist:#afcfce;--sea:#8adccb}
+body{font:15px/1.55 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;margin:0;color:#f5f2e5;background:radial-gradient(ellipse at 40% 30%,#16404b 0,transparent 64%),#071e29;min-height:100vh}
+button,h1,h2,p,ol{margin:0}
+button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;padding:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #ffcf6e;outline-offset:3px}
+aside button:focus-visible{outline-color:#276457}
+#game{width:min(1160px,94%);margin:auto;padding:clamp(15px,5vh,62px) 0 25px}
+header,footer,.strip,.cap{display:flex;justify-content:space-between;align-items:center}
+header{margin-bottom:20px}
+.brand,.frequency,nav,.clock,.actions,.roundel{display:flex;align-items:center}
+.brand{gap:14px}
+.roundel{width:46px;height:46px;border:1.5px solid var(--gold);color:var(--gold);justify-content:center;border-radius:50%}
+h1{font-size:clamp(24px,2.6vw,31px);line-height:1.2;letter-spacing:.15em}
+.sub,b,.clock time,.cap{font-family:Consolas,"Courier New",monospace}
+.sub{letter-spacing:.16em;font-size:11px;color:var(--mist);margin-top:5px}
+nav{padding:4px;background:#061e29;border:1px solid #38616c;border-radius:9px;gap:4px}
+nav button{padding:8px 16px;border-radius:5px;font-size:14px;letter-spacing:.03em;color:#aeccce;font-weight:600}
+nav button:hover{color:#fff}
+nav button[aria-pressed=true]{background:#254e5c;color:#fff8e6;box-shadow:inset 0 0 0 1px #54818c}
+nav b{font-size:12px;color:var(--gold);margin-right:4px}
+nav .passed b{font-size:0}
+nav .passed b:before{content:'✓';font-size:13px;color:var(--sea)}
+.stage{display:grid;grid-template-columns:minmax(0,2.04fr) minmax(335px,1fr);border-radius:15px;box-shadow:0 20px 58px #04151f66,0 0 0 1px #ffffff18;overflow:hidden}
+.bay{display:flex;flex-direction:column;min-width:0;background:#0c303e}
+.view{position:relative;flex:1;isolation:isolate;min-height:300px;width:100%;aspect-ratio:1.91;overflow:hidden}
+#harbor{position:absolute;inset:0;width:100%;height:100%;display:block}
+.clock{position:absolute;top:4%;right:3%;gap:7px;border-radius:5px;font-size:12px;color:#e3eee6;background:#092531aa;padding:4px 10px}
+.clock time{font-size:14px;font-weight:bold;color:#fff5d8}
+i{width:7px;height:7px;border-radius:50%;background:#ffc167;display:inline-block}
+.victory .clock i{background:var(--sea);box-shadow:0 0 9px var(--sea)}
+#piers,#waiting{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#piers{position:absolute;inset:55% 3.4% 3.6%;gap:1.55%}
+.pier{position:relative;border:1px dashed #cef7f480;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;min-width:0;padding:0 0 9px;background:#102f3e1e}
+.pier.filled{border:1px solid #dff4ef44;background:#12303c0a}
+.pier .plus{position:absolute;inset:0 0 27px;display:grid;place-items:center;color:#c0e5e1d9;font:200 32px/1 system-ui}
+.filled .plus{display:none}
+.pier strong{font-size:14px;letter-spacing:.04em;color:#e9f6ed;white-space:nowrap}
+.pier b{color:#a8d8d6;margin-right:7px;font-size:13px}
+.pier.pick,.pier:not(:disabled):hover{border-color:#ffd47e;background:#edb85014}
+.pier.pick{box-shadow:inset 0 0 0 1px var(--gold)}
+.victory .pier{border-color:#87dfc0aa}
+.dockbar{padding:9px 3.4% 21px;background:linear-gradient(#0d3341,#0b2c39)}
+[data-shift="1"] .dockbar{background:linear-gradient(#092c40,#0b2c39)}
+.strip{font-size:13px;gap:14px;color:#b7d4d4;margin-bottom:10px}
+.strip h2{color:#eff1e6;font-size:15px;letter-spacing:.09em}
+#undo{margin-left:auto;line-height:1.5;display:flex;align-items:center;gap:5px;border:1px solid #537484;border-radius:5px;padding:2px 10px;color:#edf7eb}
+#undo span{font-size:18px;line-height:1.35}
+#undo:disabled{opacity:.55}
+#undo:not(:disabled):hover{color:var(--gold);border-color:var(--gold)}
+#waiting{gap:1.5%}
+.vessel{display:flex;align-items:center;flex-direction:column;justify-content:center;border:1px solid #3d6470;background:#1b4452;border-radius:8px;padding:7px 3px 10px;font-weight:700;font-size:15px;letter-spacing:.03em;transition:background .15s,border-color .15s}
+.vessel canvas{display:block;width:min(95%,102px);height:auto;margin-bottom:4px}
+.vessel b{color:var(--gold);margin-right:7px;font-size:13px}
+.vessel.on{background:#103441;color:#aed0d1;border-color:#31525e}
+.vessel.on canvas{opacity:.68}
+.vessel.pick,.vessel:not(:disabled):hover{color:#ffe3a8;border-color:#f5bd6d;background:#2f5059}
+.vessel.pick{box-shadow:inset 0 0 0 1px var(--gold)}
+.vessel.pick canvas{opacity:1}
+aside{display:flex;flex-direction:column;min-width:0;background:var(--paper);color:var(--ink);padding:clamp(21px,2.4vw,32px) clamp(20px,2.2vw,31px)}
+.cap{font-size:12px;letter-spacing:.03em;color:#63726d}
+.frequency{font-weight:bold;color:#a33b24;gap:6px}
+.frequency i{background:#ae432e;box-shadow:0 0 0 3px #c84e291f;margin-right:3px}
+#title{font-size:27px;letter-spacing:.08em;line-height:1.45;margin:9px 0 4px}
+#goal{font-size:14px;line-height:1.7;color:#455961;margin-bottom:16px}
+#radio{padding:0;list-style:none;border-top:2px solid #23414a;margin-bottom:14px}
+#radio li{display:grid;align-items:start;grid-template-columns:20px 1fr 16px;border-bottom:1px solid #c1c4b5;gap:10px;font-size:14px;line-height:1.65;padding:13px 0;font-weight:600}
+#radio b{color:#8c664a;font-size:13px;line-height:1.8}
+#radio em{font:700 19px/1.2 system-ui;text-align:right}
+#radio .good,#radio .good b,.won{color:#166557}
+#radio .bad,#radio .bad b,.alert{color:#ae3824}
+#radio .bad{background:#ba39200b}
+#status{font-size:14px;line-height:1.65;min-height:48px;margin-top:auto;color:#43595d}
+#status.won{color:#146554;font-weight:700}
+#status.alert{color:#a33320;font-weight:700}
+.actions{gap:11px;margin-top:5px}
+.actions button{border-radius:6px;min-height:48px}
+#reset{padding:0 15px;color:#3b5158;border:1px solid #899690;font-size:14px}
+#reset:hover{background:#eee3cb}
+#check{flex:1;background:#ad4229;color:white;font-size:16px;font-weight:700;letter-spacing:.04em}
+#check:hover{background:#913720}
+.victory #check{background:#176b60}
+#check:disabled{background:#296b5e}
+footer{margin-top:16px;gap:12px;color:#accaCC;font-size:13px;line-height:1.65;flex-wrap:wrap}
+@media (min-width:881px) and (max-height:765px){
+  #game{padding-top:14px;padding-bottom:12px}
+  header{margin-bottom:13px}
+  .view{aspect-ratio:2.11}
+  .vessel canvas{max-width:88px}
+  aside{padding-top:19px;padding-bottom:20px}
+  #radio li{padding:10px 0}
+  #goal{margin-bottom:10px}
+  footer{margin-top:11px}
+}
+@media(max-width:880px){
+  #game{width:min(94%,710px);padding-top:15px}
+  header{margin-bottom:14px}
+  .stage{grid-template-columns:1fr}
+  .view{min-height:216px;flex:auto}
+  .dockbar{padding:7px 3.4% 15px}
+  .vessel canvas{max-width:85px}
+  aside{padding:19px 24px}
+  #radio li{padding:9px 0}
+  #goal{margin-bottom:11px}
+  #status{min-height:28px}
+  .sub{font-size:9px}.brand{gap:10px}
+  .roundel{width:36px;height:36px}.roundel svg{width:23px}
+  nav button{padding:7px 10px;font-size:13px}
+  .pier strong,.vessel{font-size:13px}
+  .pier b,.vessel b{font-size:12px;margin-right:4px}
+  footer{font-size:12px;margin-top:10px;gap:3px}
+}
+@media(max-width:560px){
+  header{gap:9px;flex-wrap:wrap}
+  h1{font-size:21px;letter-spacing:.08em}
+  .sub{display:none}
+  .brand{gap:7px}
+  .roundel{width:27px;height:27px}
+  .roundel svg{width:18px}
+  nav{gap:1px;padding:2px}
+  nav button{font-size:12px;padding:8px}
+  nav b{display:none}
+  .view{aspect-ratio:1.7}
+  .clock{font-size:10px;padding:2px 6px}
+  .clock time{font-size:11px}
+  .clock i{width:5px;height:5px}
+  .pier{padding-bottom:6px;border-radius:6px}
+  .pier strong,.vessel{font-size:12px;letter-spacing:0}
+  .pier .plus{font-size:24px;bottom:20px}
+  .pier b,.vessel b{font-size:10px;margin-right:2px}
+  .vessel{padding:5px 1px 7px;border-radius:6px}
+  .strip{margin-bottom:6px;font-size:12px;gap:8px}
+  .strip h2{font-size:13px}
+  #undo{padding:2px 6px}
+  #title{font-size:22px;margin:4px 0}
+  aside{padding:15px 17px 18px}
+  #goal{font-size:13px}
+  #radio li{padding:8px 0;gap:6px}
+  #radio{margin-bottom:9px}
+  #status{font-size:13px}
+  #keys{display:none}
+}
+@media(max-width:350px){.roundel{display:none}h1{font-size:18px}.pier b{display:block}.pier strong{line-height:1.2}.view{min-height:238px}}
+@media(prefers-reduced-motion:reduce){.vessel{transition:none}}
+
