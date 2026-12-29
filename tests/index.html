@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>雾港夜班 · 交互验收</title>
+<link rel="stylesheet" href="../solution/harbor.css">
+<style>
+.reader{margin:18px auto 0;width:min(1160px,94%);background:#103645;border:1px solid #37646f;border-radius:11px;padding:17px 22px}
+.reader h2{font-size:20px;letter-spacing:.08em}
+.reader p{font-size:13px;color:#c2e1de;margin:7px 0;overflow-wrap:anywhere}
+.reader button{margin:6px 13px 0 0;font-weight:bold;border-radius:5px;padding:9px 17px;background:#ffcf83;color:#102f3c}
+#verdict{font-weight:bold;color:#a0efd1}
+#verdict.fail{color:#ffa188}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;margin:15px 0 3px;color:#deeee9}
+#game{padding-top:18px}
+</style>
+</head>
+<body>
+<section class="reader" aria-label="自动化测试">
+<h2>雾港夜班 · 浏览器验收</h2>
+<p>核对全部排列，再用下方真实控件重放两班操作。每次测试从空局开始，会重置本页进度。</p>
+<p id="environment"></p>
+<button id="run">运行全部测试</button><span id="verdict" role="status">等待运行</span>
+<pre id="log"></pre>
+</section>
+<main id="game"></main>
+<script src="../solution/logic.js"></script>
+<script src="../solution/art.js"></script>
+<script src="../solution/harbor.js"></script>
+<script src="suite.js"></script>
+<script src="browser.js"></script>
+</body>
+</html>
