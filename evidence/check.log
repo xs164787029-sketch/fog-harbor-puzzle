@@ -1,0 +1,11 @@
+Fog Harbor | Node v24.18.1 | REFERENCE
+PASS T01 initial state and incomplete checks
+PASS T02 duplicate selection, cancel, invalid input
+PASS T03 relocation, replacement, exchange, undo
+PASS T04 tutorial conflict and recovery | DCAB conflict 02 -> CDAB PASS | attempts=2
+PASS T05 main conflict and recovery | BADCE conflict 04 -> BAECD PASS | attempts=2
+PASS T06 enumerate all tutorial boards | 24 permutations | accepted=CDAB | rejected=23 | omit each=3,2,2,2
+PASS T07 enumerate all main boards | 120 permutations | accepted=BAECD | rejected=119 | omit each=3,2,6,5,5
+PASS T08 deterministic stress, no duplicate ships | 1200 actions | seed=8731
+PASS rules | 8 groups | 8143 assertions
+Exit code = 0

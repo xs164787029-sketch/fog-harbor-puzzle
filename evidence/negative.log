@@ -1,0 +1,9 @@
+Fog Harbor | Node v24.18.1 | INTENTIONAL NEGATIVE CONTROL
+PASS T01 initial state and incomplete checks
+PASS T02 duplicate selection, cancel, invalid input
+PASS T03 relocation, replacement, exchange, undo
+PASS T04 tutorial conflict and recovery | DCAB conflict 02 -> CDAB PASS | attempts=2
+PASS T05 main conflict and recovery | BADCE conflict 04 -> BAECD PASS | attempts=2
+PASS T06 enumerate all tutorial boards | 24 permutations | accepted=CDAB | rejected=23 | omit each=3,2,2,2
+FAIL T07 enumerate all main boards / ABCDE individual rule flags | expected=[true,true,true,true,false] | actual=[false,true,true,true,false]
+Exit code = 1
