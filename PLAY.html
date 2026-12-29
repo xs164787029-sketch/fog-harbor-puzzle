@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/n8LdTNq0Lvfj+BdXju0lT5eW2XN56E9O3FfRAsjWlw=' 'sha256-hxpTzIOqNPhqwOgXsLb/9KNfiIu2Mj0K08Geh/obIw0=' 'sha256-kjCO0xPAHUS1UQb3gSthSJf8j087TmljhNVS1UbewYA=' 'sha256-jpHxHMhhUmmlMj/3Jlz4ZTXgAaE1JfgygI6iCskNGSQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Fog Harbor · Play</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#14313b;--dark:#0a2632;--gold:#ffc571;--paper:#faf2df;--mist:#afcfce;--sea:#8adccb}
+body{font:15px/1.55 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;margin:0;color:#f5f2e5;background:radial-gradient(ellipse at 40% 30%,#16404b 0,transparent 64%),#071e29;min-height:100vh}
+button,h1,h2,p,ol{margin:0}
+button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;padding:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #ffcf6e;outline-offset:3px}
+aside button:focus-visible{outline-color:#276457}
+#game{width:min(1160px,94%);margin:auto;padding:clamp(15px,5vh,62px) 0 25px}
+header,footer,.strip,.cap{display:flex;justify-content:space-between;align-items:center}
+header{margin-bottom:20px}
+.brand,.frequency,nav,.clock,.actions,.roundel{display:flex;align-items:center}
+.brand{gap:14px}
+.roundel{width:46px;height:46px;border:1.5px solid var(--gold);color:var(--gold);justify-content:center;border-radius:50%}
+h1{font-size:clamp(24px,2.6vw,31px);line-height:1.2;letter-spacing:.15em}
+.sub,b,.clock time,.cap{font-family:Consolas,"Courier New",monospace}
+.sub{letter-spacing:.16em;font-size:11px;color:var(--mist);margin-top:5px}
+nav{padding:4px;background:#061e29;border:1px solid #38616c;border-radius:9px;gap:4px}
+nav button{padding:8px 16px;border-radius:5px;font-size:14px;letter-spacing:.03em;color:#aeccce;font-weight:600}
+nav button:hover{color:#fff}
+nav button[aria-pressed=true]{background:#254e5c;color:#fff8e6;box-shadow:inset 0 0 0 1px #54818c}
+nav b{font-size:12px;color:var(--gold);margin-right:4px}
+nav .passed b{font-size:0}
+nav .passed b:before{content:'✓';font-size:13px;color:var(--sea)}
+.stage{display:grid;grid-template-columns:minmax(0,2.04fr) minmax(335px,1fr);border-radius:15px;box-shadow:0 20px 58px #04151f66,0 0 0 1px #ffffff18;overflow:hidden}
+.bay{display:flex;flex-direction:column;min-width:0;background:#0c303e}
+.view{position:relative;flex:1;isolation:isolate;min-height:300px;width:100%;aspect-ratio:1.91;overflow:hidden}
+#harbor{position:absolute;inset:0;width:100%;height:100%;display:block}
+.clock{position:absolute;top:4%;right:3%;gap:7px;border-radius:5px;font-size:12px;color:#e3eee6;background:#092531aa;padding:4px 10px}
+.clock time{font-size:14px;font-weight:bold;color:#fff5d8}
+i{width:7px;height:7px;border-radius:50%;background:#ffc167;display:inline-block}
+.victory .clock i{background:var(--sea);box-shadow:0 0 9px var(--sea)}
+#piers,#waiting{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#piers{position:absolute;inset:55% 3.4% 3.6%;gap:1.55%}
+.pier{position:relative;border:1px dashed #cef7f480;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;min-width:0;padding:0 0 9px;background:#102f3e1e}
+.pier.filled{border:1px solid #dff4ef44;background:#12303c0a}
+.pier .plus{position:absolute;inset:0 0 27px;display:grid;place-items:center;color:#c0e5e1d9;font:200 32px/1 system-ui}
+.filled .plus{display:none}
+.pier strong{font-size:14px;letter-spacing:.04em;color:#e9f6ed;white-space:nowrap}
+.pier b{color:#a8d8d6;margin-right:7px;font-size:13px}
+.pier.pick,.pier:not(:disabled):hover{border-color:#ffd47e;background:#edb85014}
+.pier.pick{box-shadow:inset 0 0 0 1px var(--gold)}
+.victory .pier{border-color:#87dfc0aa}
+.dockbar{padding:9px 3.4% 21px;background:linear-gradient(#0d3341,#0b2c39)}
+[data-shift="1"] .dockbar{background:linear-gradient(#092c40,#0b2c39)}
+.strip{font-size:13px;gap:14px;color:#b7d4d4;margin-bottom:10px}
+.strip h2{color:#eff1e6;font-size:15px;letter-spacing:.09em}
+#undo{margin-left:auto;line-height:1.5;display:flex;align-items:center;gap:5px;border:1px solid #537484;border-radius:5px;padding:2px 10px;color:#edf7eb}
+#undo span{font-size:18px;line-height:1.35}
+#undo:disabled{opacity:.55}
+#undo:not(:disabled):hover{color:var(--gold);border-color:var(--gold)}
+#waiting{gap:1.5%}
+.vessel{display:flex;align-items:center;flex-direction:column;justify-content:center;border:1px solid #3d6470;background:#1b4452;border-radius:8px;padding:7px 3px 10px;font-weight:700;font-size:15px;letter-spacing:.03em;transition:background .15s,border-color .15s}
+.vessel canvas{display:block;width:min(95%,102px);height:auto;margin-bottom:4px}
+.vessel b{color:var(--gold);margin-right:7px;font-size:13px}
+.vessel.on{background:#103441;color:#aed0d1;border-color:#31525e}
+.vessel.on canvas{opacity:.68}
+.vessel.pick,.vessel:not(:disabled):hover{color:#ffe3a8;border-color:#f5bd6d;background:#2f5059}
+.vessel.pick{box-shadow:inset 0 0 0 1px var(--gold)}
+.vessel.pick canvas{opacity:1}
+aside{display:flex;flex-direction:column;min-width:0;background:var(--paper);color:var(--ink);padding:clamp(21px,2.4vw,32px) clamp(20px,2.2vw,31px)}
+.cap{font-size:12px;letter-spacing:.03em;color:#63726d}
+.frequency{font-weight:bold;color:#a33b24;gap:6px}
+.frequency i{background:#ae432e;box-shadow:0 0 0 3px #c84e291f;margin-right:3px}
+#title{font-size:27px;letter-spacing:.08em;line-height:1.45;margin:9px 0 4px}
+#goal{font-size:14px;line-height:1.7;color:#455961;margin-bottom:16px}
+#radio{padding:0;list-style:none;border-top:2px solid #23414a;margin-bottom:14px}
+#radio li{display:grid;align-items:start;grid-template-columns:20px 1fr 16px;border-bottom:1px solid #c1c4b5;gap:10px;font-size:14px;line-height:1.65;padding:13px 0;font-weight:600}
+#radio b{color:#8c664a;font-size:13px;line-height:1.8}
+#radio em{font:700 19px/1.2 system-ui;text-align:right}
+#radio .good,#radio .good b,.won{color:#166557}
+#radio .bad,#radio .bad b,.alert{color:#ae3824}
+#radio .bad{background:#ba39200b}
+#status{font-size:14px;line-height:1.65;min-height:48px;margin-top:auto;color:#43595d}
+#status.won{color:#146554;font-weight:700}
+#status.alert{color:#a33320;font-weight:700}
+.actions{gap:11px;margin-top:5px}
+.actions button{border-radius:6px;min-height:48px}
+#reset{padding:0 15px;color:#3b5158;border:1px solid #899690;font-size:14px}
+#reset:hover{background:#eee3cb}
+#check{flex:1;background:#ad4229;color:white;font-size:16px;font-weight:700;letter-spacing:.04em}
+#check:hover{background:#913720}
+.victory #check{background:#176b60}
+#check:disabled{background:#296b5e}
+footer{margin-top:16px;gap:12px;color:#accaCC;font-size:13px;line-height:1.65;flex-wrap:wrap}
+@media (min-width:881px) and (max-height:765px){
+  #game{padding-top:14px;padding-bottom:12px}
+  header{margin-bottom:13px}
+  .view{aspect-ratio:2.11}
+  .vessel canvas{max-width:88px}
+  aside{padding-top:19px;padding-bottom:20px}
+  #radio li{padding:10px 0}
+  #goal{margin-bottom:10px}
+  footer{margin-top:11px}
+}
+@media(max-width:880px){
+  #game{width:min(94%,710px);padding-top:15px}
+  header{margin-bottom:14px}
+  .stage{grid-template-columns:1fr}
+  .view{min-height:216px;flex:auto}
+  .dockbar{padding:7px 3.4% 15px}
+  .vessel canvas{max-width:85px}
+  aside{padding:19px 24px}
+  #radio li{padding:9px 0}
+  #goal{margin-bottom:11px}
+  #status{min-height:28px}
+  .sub{font-size:9px}.brand{gap:10px}
+  .roundel{width:36px;height:36px}.roundel svg{width:23px}
+  nav button{padding:7px 10px;font-size:13px}
+  .pier strong,.vessel{font-size:13px}
+  .pier b,.vessel b{font-size:12px;margin-right:4px}
+  footer{font-size:12px;margin-top:10px;gap:3px}
+}
+@media(max-width:560px){
+  header{gap:9px;flex-wrap:wrap}
+  h1{font-size:21px;letter-spacing:.08em}
+  .sub{display:none}
+  .brand{gap:7px}
+  .roundel{width:27px;height:27px}
+  .roundel svg{width:18px}
+  nav{gap:1px;padding:2px}
+  nav button{font-size:12px;padding:8px}
+  nav b{display:none}
+  .view{aspect-ratio:1.7}
+  .clock{font-size:10px;padding:2px 6px}
+  .clock time{font-size:11px}
+  .clock i{width:5px;height:5px}
+  .pier{padding-bottom:6px;border-radius:6px}
+  .pier strong,.vessel{font-size:12px;letter-spacing:0}
+  .pier .plus{font-size:24px;bottom:20px}
+  .pier b,.vessel b{font-size:10px;margin-right:2px}
+  .vessel{padding:5px 1px 7px;border-radius:6px}
+  .strip{margin-bottom:6px;font-size:12px;gap:8px}
+  .strip h2{font-size:13px}
+  #undo{padding:2px 6px}
+  #title{font-size:22px;margin:4px 0}
+  aside{padding:15px 17px 18px}
+  #goal{font-size:13px}
+  #radio li{padding:8px 0;gap:6px}
+  #radio{margin-bottom:9px}
+  #status{font-size:13px}
+  #keys{display:none}
+}
+@media(max-width:350px){.roundel{display:none}h1{font-size:18px}.pier b{display:block}.pier strong{line-height:1.2}.view{min-height:238px}}
+@media(prefers-reduced-motion:reduce){.vessel{transition:none}}
+
+/* International edition */
+body{font-family:system-ui,"Microsoft YaHei UI",sans-serif}
+:lang(ja) body{font-family:"Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif}
+#game{padding-top:clamp(14px,3.4vh,48px)}
+#game>header{gap:12px 20px;flex-wrap:wrap}
+#name{font-size:clamp(24px,2.5vw,31px)}
+:lang(en) #name,:lang(es) #name{letter-spacing:-.03em}
+:lang(en) #title,:lang(es) #title{letter-spacing:-.025em;font-size:clamp(22px,2.6vw,28px)}
+:lang(en) #radio li,:lang(es) #radio li{font-size:14px;font-weight:600;line-height:1.48;padding:11px 0}
+:lang(en) #check,:lang(es) #check{letter-spacing:0}
+#undo #undoText{font-size:13px}
+#instructions,.lang,.tools{display:flex;align-items:center}
+.tools{gap:14px}
+#instructions{gap:7px;font-size:13px;color:#c4dedc}
+#instructions>span:first-child{display:grid;place-items:center;width:18px;height:18px;border:1px solid #85a8ad;border-radius:50%;font:bold 12px/1 system-ui}
+#instructions:hover{color:var(--gold)}
+.lang{position:relative;color:#b7dfdc}
+.lang>svg{position:absolute;pointer-events:none;left:12px}
+.lang>.chev{right:12px;left:auto}
+#language{appearance:none;-webkit-appearance:none;cursor:pointer;background:#112f3c;color:#f4f3e9;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;height:41px;border-radius:8px;border:1px solid #527682;padding:7px 34px 7px 40px}
+#language:hover{border-color:#9bc0c6}
+#language:focus-visible,summary:focus-visible{outline:3px solid #ffcf6e;outline-offset:3px}
+#piers,#waiting{min-width:0}
+#status{padding-bottom:4px}
+#radio li{line-height:1.55;padding:11px 0;grid-template-columns:20px minmax(0,1fr) 22px}
+#radio em{font:700 18px/1.25 "Segoe UI Symbol",system-ui,sans-serif}
+#goal{line-height:1.5;margin-bottom:11px}
+#check{padding:5px 10px}
+#notes{padding:0;border:0;border-radius:14px;color:#153642;background:var(--paper);width:min(90%,640px);max-height:80vh;box-shadow:0 20px 90px #0009;overscroll-behavior:contain}
+#notes::backdrop{background:#001720ba}
+.paperHead{position:sticky;top:0;background:var(--paper);border-bottom:1px solid #c7c7b7;display:flex;align-items:center;justify-content:space-between;padding:16px 6%}
+.paperHead h2{font-size:21px}
+#notesBody{padding:8px 6% 24px;line-height:1.7}
+#notesBody h3{color:#933821;font-size:16px;margin:15px 0 7px}
+#notesBody p{margin:12px 0;overflow-wrap:anywhere}
+#notesBody b{color:#974529}
+#close{border-radius:50%;font:24px/1 system-ui;color:#1e4c56;width:34px;height:34px;border:1px solid #758e90}
+#close:focus-visible{outline-color:#276457}
+#tester{margin:0 auto 18px;padding:15px 20px;border-radius:12px;background:#123745;border:1px solid #466574}
+#testInfo{color:#d1e4e1;font-size:14px;margin-bottom:10px}
+#run{border-radius:6px;font-weight:700;padding:8px 15px;background:#ffd18b;color:#123442;margin-right:14px}
+#verdict{font-weight:650;font-size:14px;color:var(--sea)}
+#verdict[data-result=fail]{color:#ffac96}
+#log{max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;color:#dedfd6}
+#log:empty{display:none}
+@media(min-width:881px) and (max-width:1050px) {
+ #sub{letter-spacing:.075em;font-size:10px}
+ .brand{gap:9px}.roundel{width:38px;height:38px}
+ #game>header{gap:10px}
+ nav button{padding:8px 10px}
+ #how{display:none}#instructions>span:first-child{width:28px;height:28px;font-size:15px}
+ .vessel,.pier strong{font-size:13px;letter-spacing:0}
+ .vessel b,.pier b{margin-right:3px}
+}
+@media (max-width:880px) {
+ #game>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+ #tabs{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr}
+ #name{font-size:23px}
+ .tools{gap:13px;justify-content:end}
+ #game{padding-top:14px}
+ #sub{letter-spacing:.06em}
+ #radio li,:lang(es) #radio li,:lang(en) #radio li{padding:9px 0}
+}
+@media (max-width:660px) {
+ #how{display:none}
+ #instructions>span:first-child{width:30px;height:30px;font-size:16px}
+ #language{height:36px;font-size:13px;padding-left:31px;padding-right:23px}
+ .lang>svg{left:8px;width:16px}.lang>.chev{left:auto;right:8px;width:11px}
+ #sub{display:none}
+ .tools{gap:10px}
+ #name{font-size:clamp(17px,4.9vw,22px);letter-spacing:.04em}
+ .pier b,.vessel b{display:block;margin:0 auto 1px;line-height:1.1}
+ .pier strong,.vessel{font-size:clamp(11px,2.6vw,13px);line-height:1.24}
+ .pier strong{padding:1px 2px 0;background:#0a3042c9;border-radius:4px}
+ .pier strong b{color:#c3e6e4}
+ .view{min-height:245px}
+ .vessel{min-width:0}
+ #undo #undoText{font-size:12px}
+ .actions{gap:8px}
+ #reset{padding:0 12px}
+ #check{font-size:15px}
+ #radio li,:lang(es) #radio li,:lang(en) #radio li{padding:8px 0;font-size:14px;line-height:1.5}
+}
+@media(max-width:420px){
+ #game>header{gap:10px 5px}
+ #tabs button{font-size:13px;padding:7px 2px}
+ .tools{gap:7px}
+ #tester{padding:14px}
+ #run{margin-bottom:6px}
+ #game .clock{font-size:11px}
+ #game .roundel{width:25px;height:25px}
+}
+@media(max-width:385px){
+ .brand .roundel{display:none}
+ #undo #undoText{font-size:11px}
+ .vessel,.pier strong{font-size:11px;letter-spacing:-.025em}
+ #name{font-size:16px}
+ #language{padding-left:9px}
+ .lang>svg:first-child{display:none}
+ .strip{gap:6px}
+}
+@media(min-width:881px) and (max-height:765px){
+ #radio li,:lang(es) #radio li,:lang(en) #radio li{padding:8px 0}
+ #game>header{margin-bottom:13px}
+ #game{padding-top:14px}
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <header>
+    <div class="brand"><span class="roundel"><svg width="27" height="27" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" aria-hidden="true"><circle cx="20" cy="7" r="4"/><path d="M20 11v23M11 16h18M5 21q4 13 15 13t15-13M4 28l1-7 7 4m16 0 7-4 1 7"/></svg></span>
+      <div><h1 id="name"></h1><div class="sub" id="sub"></div></div>
+    </div>
+    <nav id="tabs">
+      <button id="shift0"><b>01</b> <span></span></button>
+      <button id="shift1"><b>02</b> <span></span></button>
+    </nav>
+    <div class="tools">
+      <button id="instructions" aria-haspopup="dialog"><span aria-hidden="true">?</span><span id="how"></span></button>
+      <label class="lang">
+        <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4.5 5.5q7.5 4 15 0M4.5 18.5q7.5-4 15 0"/></svg>
+        <select id="language" aria-label="Language" autocomplete="off"></select>
+        <svg class="chev" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M1.5 4l4.5 4.5L10.5 4"/></svg>
+      </label>
+    </div>
+  </header>
+  
+  <section class="stage">
+    <div class="bay">
+      <div class="view">
+        <canvas id="harbor" aria-hidden="true"></canvas>
+        <div class="clock"><i></i><time id="clock"></time><span id="local"></span></div>
+        <div id="piers" role="group"></div>
+      </div>
+      <div class="dockbar">
+        <div class="strip">
+          <h2 id="fleet"></h2><span id="count"></span>
+          <button id="undo"><span aria-hidden="true">↶</span><span id="undoText"></span></button>
+        </div>
+        <div id="waiting" role="group"></div>
+      </div>
+    </div>
+    <aside id="signals">
+      <div class="cap"><span class="frequency"><i></i><span id="radioNo"></span></span><span id="attempts"></span></div>
+      <h2 id="title"></h2>
+      <p id="goal"></p>
+      <ol id="radio"></ol>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="actions"><button id="reset"></button><button id="check"></button></div>
+    </aside>
+  </section>
+  <footer><span id="hint"></span><span id="keys"></span></footer>
+  <dialog id="notes" aria-labelledby="notesTitle">
+    <div class="paperHead"><h2 id="notesTitle"></h2><button id="close" autofocus>×</button></div>
+    <div id="notesBody"></div>
+  </dialog>
+</main>
+<noscript>Enable JavaScript and Canvas 2D to play. · 请启用 JavaScript 与 Canvas 2D。 · 請啟用 JavaScript 與 Canvas 2D。 · JavaScript と Canvas 2D を有効にしてください。 · Activa JavaScript y Canvas 2D.</noscript>
+<script id="rules">
+/* Fog Harbor | Rules are separate from the display. Positions are zero-based internally. */
+(function (root, build) {
+  'use strict'
+  const api = build()
+  if (typeof module === 'object' && module.exports) module.exports = api
+  else root.FogRules = api
+})(globalThis, function () {
+  'use strict'
+  const fleets = ['ABCD', 'ABCDE']
+
+  function start(stage = 0) {
+    if (!Number.isInteger(stage) || !fleets[stage]) throw new RangeError('stage must be 0 or 1')
+    return {stage, slots: Array(fleets[stage].length).fill(''), selected: '',
+      attempts: 0, result: null, won: false, history: []}
+  }
+
+  // evaluate(stage, slots) => null for invalid/incomplete input or one boolean per radio clue.
+  // action(state, operation, value?) => next state. Never modify the input state.
+  // select 'A'...'E' | dock 0...4 | cancel | undo | check | reset
+  // result is null before checking. history stores previous slot arrays oldest first.
+
+  function evaluate(stage, slots) {
+    if (!Number.isInteger(stage) || !fleets[stage] || !Array.isArray(slots)) return null
+    const ids = fleets[stage]
+    if (slots.length !== ids.length || ![...ids].every(id => slots.includes(id))) return null
+    const pos = Object.fromEntries(slots.map((id, index) => [id, index]))
+    const {A, B, C, D, E} = pos
+    const gapAC = Math.abs(A - C)
+    return stage === 0
+      ? [A + 1 === B, gapAC === 2, D < B, C !== 3]
+      : [Math.abs(A - B) === 1, gapAC === 2, E - B >= 2, C < D, Math.abs(D - E) > 1]
+  }
+
+  function action(state, op, value) {
+    const {stage, slots, selected, history} = state
+    if (op === 'reset') return start(stage)
+    if (state.won) return state
+    if (op === 'cancel') return selected ? {...state, selected: ''} : state
+    if (op === 'select' && typeof value === 'string' && value.length === 1 &&
+        fleets[stage].includes(value)) {
+      return {...state, selected: selected === value ? '' : value}
+    }
+    if (op === 'dock' && Number.isInteger(value) && value >= 0 && value < slots.length) {
+      if (!selected) return slots[value] ? {...state, selected: slots[value]} : state
+      const old = slots.indexOf(selected)
+      if (old === value) return {...state, selected: ''}
+      const next = slots.slice()
+      if (old >= 0) next[old] = slots[value]
+      next[value] = selected
+      return {...state, slots: next, selected: '', result: null, history: history.concat([slots])}
+    }
+    if (op === 'undo' && history.length) {
+      return {...state, slots: history[history.length - 1], selected: '',
+        result: null, history: history.slice(0, -1)}
+    }
+    if (op === 'check') {
+      const result = evaluate(stage, slots)
+      if (result === null) return state
+      return {...state, selected: '', result, attempts: state.attempts + 1, won: result.every(Boolean)}
+    }
+    return state
+  }
+
+  return {start, evaluate, action}
+})
+</script>
+<script id="artwork">
+/* All artwork is drawn from geometry. No remote resources. */
+(function (root) {
+'use strict'
+const ships = [
+  {id:'A', name:'雨燕', color:'#ed6550'},
+  {id:'B', name:'白鹭', color:'#fff6e5'},
+  {id:'C', name:'海鲸', color:'#50c7bd'},
+  {id:'D', name:'金鳍', color:'#ffb955'},
+  {id:'E', name:'星鲤', color:'#da9de4'}
+]
+function shape(c,col,pts,stroke=0){
+  c.beginPath()
+  for(let i=0;i<pts.length;i+=2)c[i?'lineTo':'moveTo'](pts[i],pts[i+1])
+  if(stroke){c.strokeStyle=col;c.lineWidth=stroke;c.stroke()}
+  else {c.closePath();c.fillStyle=col;c.fill()}
+}
+function box(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function circle(c,col,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function gradient(c,y,h,...colors){const g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function boat(c,s,x,y,size){
+  c.save()
+  c.translate(x,y);c.scale(size/154,size/154);c.translate(-77,-44)
+  const dark='#112e38',hi='#fff1cf',accent=s.id==='B'?'#ff975f':s.color
+  c.lineCap='round'
+  if(s.id==='B'){
+    shape(c,dark,[74,3,74,60],3)
+    shape(c,hi,[69,9,68,53,27,53])
+    shape(c,'#9dc6c5',[79,15,81,53,122,53])
+    shape(c,accent,[74,3,52,4,74,11])
+  }else if(s.id==='C'){
+    box(c,'#f7e0ac',34,23,41,31);box(c,accent,29,19,50,6)
+    box(c,dark,41,29,10,11);box(c,dark,57,29,10,11)
+    box(c,'#29414c',93,25,17,31);box(c,'#ec7147',93,25,17,7)
+    box(c,hi,23,45,70,10);shape(c,dark,[52,18,52,4],3)
+    circle(c,'#ffb962',52,5,3)
+  }else if(s.id==='D'){
+    shape(c,dark,[27,54,41,8,55,53,90,13,126,50],2.7)
+    shape(c,hi,[40,12,90,14,114,38],1.8)
+    shape(c,accent,[40,7,17,8,40,13])
+    box(c,'#ffe7b9',74,31,40,25);box(c,dark,70,28,48,5)
+    box(c,dark,82,36,8,10);box(c,dark,95,36,11,10)
+    for(let i=0;i<4;i++)box(c,'#cc623e',23+i*11,45,9,10)
+  }else if(s.id==='E'){
+    // Twin-deck night ferry. A scalloped canopy and circular stern wheel.
+    box(c,'#e4cbff',28,34,86,21)
+    box(c,hi,39,22,62,15)
+    box(c,'#543f67',35,18,70,5)
+    box(c,'#3a344f',24,32,94,6)
+    for(let j=0;j<5;j++)box(c,dark,34+15*j,41,11,10)
+    for(let j=0;j<4;j++)box(c,dark,44+14*j,25,9,6)
+    shape(c,'#fee1ab',[67,18,67,3],2)
+    shape(c,accent,[66,1,50,3,66,8])
+    box(c,'#41395c',82,5,9,14)
+    box(c,'#ffc563',81,5,11,4)
+    circle(c,hi,114,40,9);circle(c,'#9a4d77',114,40,6);circle(c,hi,114,40,2)
+  }else{
+    shape(c,hi,[21,56,41,43,65,43,52,27,72,27,107,51,138,56])
+    shape(c,'#467380',[67,32,75,32,92,44,75,44])
+    shape(c,hi,[40,43,40,17],2.3);shape(c,accent,[40,18,18,18,40,27])
+  }
+  shape(c,dark,[8,54,143,50,121,82,27,82])
+  shape(c,s.color,[7,52,148,48,126,72,22,72])
+  shape(c,hi,[6,51,148,47,145,52,8,56])
+  shape(c,'#20384577',[22,67,131,65,123,74,26,74])
+  if(s.id==='C'){
+    for(let i=0;i<3;i++){circle(c,dark,38+28*i,63,8);circle(c,'#357477',38+28*i,63,3.8)}
+  }else for(let i=0;i<3;i++)circle(c,dark,70+13*i,60,3.1)
+  c.restore()
+}
+function halo(c,x,y,r,a,b){
+  const h=c.createRadialGradient(x,y,0,x,y,r)
+  h.addColorStop(0,a);h.addColorStop(1,b)
+  box(c,h,x-r,y-r,2*r,2*r)
+}
+function landscape(c,night){
+  const ink=night?'#102039':'#18394b'
+  const yellow=night?'#ffde8d':'#ffe9ac'
+  let seed = 82
+  const rand = () => (seed=seed*16807%2147483647)/2147483647
+  const sky=night
+    ? gradient(c,0,222,'#101c40','#254578','#7283ad','#f39079')
+    : gradient(c,0,222,'#204967','#81a5b0','#ffcc98','#fc8263')
+  box(c,sky,0,0,800,224)
+  for(let i=0;i<(night?138:38);i++){
+    const x=rand()*800, y=rand()*144, r=rand()**3*1.2+.25
+    circle(c,night?'#fff4d9cc':'#fff3d899',x,y,r)
+    if(i%13===1){
+      box(c,'#fffbe589',x-2.1,y-.5,4.2,1)
+      box(c,'#fffbe589',x-.5,y-2.1,1,4.2)
+    }
+  }
+  const sunX=night?538:506, sunY=night?84:146
+  halo(c,sunX,sunY,night?127:152,night?'#e6fcff6b':'#fff8b4e8','#ffde9400')
+  circle(c,night?'#e3f8ff':'#fff1b1',sunX,sunY,night?30:44)
+  if(night)for(const [x,y,r] of [[-12,10,6],[3,-16,4],[15,-3,5],[5,5,2],[-17,-5,3]]){
+    circle(c,'#87b8cd38',sunX+x,sunY+y,r)
+  }
+  for(let i=0;i<22;i++){
+    const x=rand()*800,y=61+rand()*114
+    shape(c,night?'#abbad331':'#ffe3c857',[x-62,y+2,x+16,y-4,x+rand()*110+24,y+3,x+12,y+5])
+  }
+  shape(c,night?'#565984':'#b07a778c',[0,192,156,146,194,152,255,130,331,157,410,140,476,178,545,175,601,141,641,146,744,102,800,110,800,222,0,222])
+  shape(c,night?'#303f66':'#47687b',[0,104,60,124,108,119,207,174,246,162,311,179,387,169,473,193,595,183,651,151,689,162,780,138,800,140,800,221,0,221])
+  shape(c,night?'#c4dbed24':'#ffe6d449',[0,158,189,185,333,176,440,188,624,168,800,177,800,208,0,206])
+  for(let i=0;i<24;i++){
+    const x=565+rand()*229,y=166+rand()*35
+    const wall=night?'#1e3154':'#29495e'
+    box(c,wall,x,y,23,211-y)
+    shape(c,wall,[x-3,y,x+10,y-8,x+25,y])
+    if(i%3===1)box(c,wall,x+2,y-9,4,10)
+    for(let j=0;j<2;j++)box(c,yellow,x+5+9*j,y+3,3,4)
+    if(y<181)box(c,'#ffd084aa',x+9,y+13,3,4)
+  }
+  // Headland, pilot's cottage, gallery and lantern.
+  shape(c,'#102e40',[0,156,48,151,104,175,139,160,198,169,219,186,247,192,262,207,0,209])
+  shape(c,'#ffedc5',[145,92,169,92,180,177,132,177])
+  shape(c,'#da5139',[143,107,171,107,174,128,140,128])
+  shape(c,'#cb4e37',[137,151,176,151,179,169,134,169])
+  shape(c,'#173b5155',[145,92,155,92,151,176,132,176])
+  box(c,'#172e41',154,137,6,10)
+  box(c,'#142d40',139,87,36,8)
+  box(c,'#142d40',144,67,26,21)
+  box(c,'#ffe99b',147,70,20,14)
+  box(c,'#60453a',151,70,2,14)
+  shape(c,'#132d42',[138,68,156,54,175,68])
+  box(c,'#132d42',155,44,2.5,13)
+  shape(c,ink,[51,159,76,138,103,157])
+  box(c,'#ebc595',57,159,39,11)
+  box(c,ink,61,163,6,8);box(c,ink,81,159,8,10)
+  box(c,ink,64,136,6,16);box(c,yellow,82,161,6,6)
+  shape(c,ink,[100,180,117,163,136,175,158,172,188,177,211,171,280,204,0,222,0,164,38,157,67,169])
+  for(const [x,y,h] of [[23,164,53],[42,164,33],[104,175,26],[122,171,35],[201,181,29],[220,187,22],[788,220,62],[761,214,32]]){
+    for(let i=0;i<3;i++)shape(c,ink,[x-h*(.24-.05*i),y-.2*h*i,x,y-h*(.62+.19*i),x+h*(.24-.05*i),y-.2*h*i])
+  }
+  for(let i=0;i<7;i++)box(c,'#182a3c',137+i*6.4,81,1.4,7)
+  box(c,'#182a3c',136,80,42,1.5)
+  for(let i=0;i<4;i++){
+    const x=314+i*26,y=118+Math.sin(i*1.1)*12
+    shape(c,night?'#192544':'#29445a',[x-7,y-3,x-3,y-2,x,y+1,x+4,y-3,x+8,y-4],1.6)
+  }
+  const sea=night?gradient(c,205,225,'#406992','#1b4562','#0b324b','#082c40')
+    :gradient(c,205,225,'#4d878b','#245f6c','#0d414f','#0d3442')
+  box(c,sea,0,205,800,226)
+  for(let i=0;i<350;i++){
+    const x=rand()*800,y=rand()**1.65*213
+    const lit=Math.abs(x-sunX)<(.32+rand())*(49+y*.07)
+    box(c,lit?(night?'#a4e3ef82':'#ffcb917d'):'#a2efed21',x,205+y,rand()*38+3,rand()*2+.34)
+  }
+  for(let i=0;i<40;i++){
+    const y=rand()**1.5*73
+    box(c,'#ffdb995b',158+rand()*27-17,205+y,rand()*10+2,1.8)
+  }
+  shape(c,ink,[800,187,769,194,705,205,667,221,800,225])
+  for(const x of [298,684]){
+    box(c,ink,x,198,5,28);circle(c,'#ffb65f',x+2,196,3)
+    halo(c,x+2,196,10,'#ffb355ab','#ffe48200')
+    box(c,'#ffca7766',x,228,5,7)
+  }
+  for(let i=0;i<10;i++){
+    const x=337+i*7,y=210+Math.sin(i)*3
+    box(c,ink,x,y,4,10);box(c,ink,333,211,74,3)
+  }
+}
+
+function makeScene(canvas, piers) {
+  const c=canvas.getContext('2d')
+  const back=document.createElement('canvas')
+  back.width=1600;back.height=860
+  const bg=back.getContext('2d')
+  bg.scale(2,2)
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  let state, rect, berths=[], frame=0, last=-100
+  function scene(t) {
+    if(!rect||!rect.width||!rect.height)return
+    const {width:w,height:h}=rect
+    const {stage,slots,won}=state
+    c.setTransform(canvas.width/800,0,0,canvas.height/430,0,0)
+    c.drawImage(back,0,0,800,430)
+    const cone=c.createLinearGradient(157,78,706,78)
+    cone.addColorStop(0,won?'#fff4aaaf':'#fff1ad90')
+    cone.addColorStop(1,'#fff0cb00')
+    const sweep=Math.sin(t*.5)*35
+    shape(c,cone,[156,75,720,2+sweep,720,111+sweep,156,82])
+    halo(c,157,77,won?81:39,'#ffe3909f','#fff5b700')
+    circle(c,'#fff5c5',157,77,5.8)
+    for(let j=0;j<20;j++){
+      const x=(j*97.3)%770+7*Math.sin(t*.85+j)
+      box(c,stage?'#ade4ff50':'#b1eee14d',x,212+(j*41%187),13+5*Math.sin(t+j),1.35)
+    }
+    if(won)for(let i=0;i<6;i++) {
+      const x=405+i*19
+      shape(c,'#f6c675',[x,208,x+7,222,x-6,222])
+      circle(c,'#fff6d5',x,211,2.5)
+    }
+    c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+    slots.forEach((id,i)=>{
+      const b=berths[i]
+      if(!id||!b)return
+      const s=ships.find(ship=>ship.id===id)
+      const x=b.left-rect.left+b.width/2
+      const y=b.top-rect.top+(b.height-26)*.51+Math.sin(t*1.52+i*2)*1.35
+      const size=Math.min(b.width*.96,(b.height-29)*1.49)
+      for(let j=0;j<4;j++)box(c,s.color+'83',x-size*(.34-.07*j)+3*Math.sin(j+t),y+size*.25+j*2.8,size*(.65-.12*j),1.6)
+      boat(c,s,x,y,size)
+    })
+  }
+  function tick(t) {
+    frame=0
+    if(still.matches||document.hidden)return
+    if(t-last>48){scene(t*.001);last=t}
+    frame=requestAnimationFrame(tick)
+  }
+  function resize(){
+    rect=canvas.getBoundingClientRect()
+    const ratio=Math.min(2,window.devicePixelRatio||1)
+    canvas.width=Math.max(1,Math.round(rect.width*ratio))
+    canvas.height=Math.max(1,Math.round(rect.height*ratio))
+    berths=Array.from(piers.children,b=>b.getBoundingClientRect())
+    scene(still.matches?0:performance.now()*.001)
+  }
+  function animate() {
+    if(frame)cancelAnimationFrame(frame)
+    frame=0
+    if(state&&!document.hidden){
+      if(!still.matches)frame=requestAnimationFrame(tick)
+      else scene(0)
+    }
+  }
+  new ResizeObserver(()=>{if(state)resize()}).observe(canvas)
+  document.addEventListener('visibilitychange',animate)
+  still.addEventListener('change',animate)
+  return next=>{
+    const changed=!state||next.stage!==state.stage
+    state=next
+    if(changed){landscape(bg,next.stage===1);resize();animate()}
+    else scene(still.matches?0:performance.now()*.001)
+  }
+}
+root.FogArt={ships, boat, makeScene}
+})(globalThis)
+</script>
+<script id="languages">
+const FogText = {
+  "en": {
+    "label": "English",
+    "language": "Language",
+    "title": "Fog Harbor",
+    "sub": "NIGHT WATCH   /   DISPATCH",
+    "tabs": [
+      "Training",
+      "Night shift"
+    ],
+    "shiftName": "Choose a shift",
+    "clock": "Harbor time",
+    "docks": "Berths from left to right",
+    "fleet": "Fleet",
+    "undo": "Undo",
+    "undoLabel": "Undo the last move",
+    "pick": "Select a ship",
+    "radio": "Harbor radio",
+    "clueList": "All radio messages",
+    "channel": "CH {0} / RADIO",
+    "reset": "Reset",
+    "check": "Check clues →",
+    "footer": "Choose a ship, then a berth. Select two docked ships to swap them.",
+    "keys": "A–{0} ship · 1–{1} berth · Esc cancel · Enter check",
+    "ships": [
+      "Swift",
+      "Egret",
+      "Whale",
+      "Giltfin",
+      "Starfin"
+    ],
+    "names": [
+      "Dusk arrivals",
+      "Midnight watch"
+    ],
+    "goals": [
+      "The fog is rolling in. Find a berth for each ship.",
+      "Follow five clues to guide the last ships home."
+    ],
+    "clues": [
+      [
+        "Swift is immediately left of Egret.",
+        "Exactly one berth separates Whale and Swift.",
+        "Giltfin is left of Egret. They can be next to each other.",
+        "Whale is not in berth 04."
+      ],
+      [
+        "Swift and Egret are side by side, in either order.",
+        "Exactly one berth separates Whale and Swift.",
+        "Starfin is right of Egret, with at least one berth between them.",
+        "Whale is left of Giltfin. They can be next to each other.",
+        "Giltfin and Starfin are not side by side."
+      ]
+    ],
+    "count": "Docked {0} / {1}",
+    "attempts": "Checks {0}",
+    "empty": "Free",
+    "dock": "Berth {0}, {1}",
+    "at": "at berth {0}",
+    "waiting": "waiting",
+    "match": "Met",
+    "bad": "Conflict",
+    "unknown": "Unchecked",
+    "starter": "Starter · Implement evaluate and action in the rules section.",
+    "complete": "Both shifts complete. All ships are safely home!",
+    "wins": [
+      "Training complete. All four ships are safe.",
+      "Night shift complete. The harbor lights are on."
+    ],
+    "selected": "{0} selected. Choose a berth.",
+    "conflictOne": "Check clue {0}. Move the ships and try again.",
+    "conflict": "Check clues {0}. Move the ships and try again.",
+    "selectFirst": "Pick a ship from the fleet, then a berth on the water.",
+    "remaining": "Still open · {0}. Select two docked ships to swap.",
+    "ready": "All ships are docked. Check the clues.",
+    "next": [
+      "Start night shift →",
+      "Back to training →"
+    ],
+    "won": "✓ Both complete",
+    "incomplete": "Fill every berth before checking.",
+    "sep": ", ",
+    "help": "How to play",
+    "task": "Development brief",
+    "review": "Reviewer guide",
+    "test": "Run all checks",
+    "testHint": "Runs the rules and all five language versions. This resets both shifts on this page.",
+    "idle": "Ready to test",
+    "pass": "Passed",
+    "fail": "Failed",
+    "close": "Close"
+  },
+  "zh-Hans": {
+    "label": "简体中文",
+    "language": "语言",
+    "title": "雾港夜班",
+    "sub": "FOG HARBOR   /   NIGHT WATCH",
+    "tabs": [
+      "四船教学",
+      "五船夜航"
+    ],
+    "shiftName": "切换班次",
+    "clock": "港区时间",
+    "docks": "从左到右排列的泊位",
+    "fleet": "船队名册",
+    "undo": "撤销",
+    "undoLabel": "撤销上次排泊",
+    "pick": "选择船只",
+    "radio": "电报与核对",
+    "clueList": "全部电报",
+    "channel": "频道 {0} / 港务电报",
+    "reset": "重新排泊",
+    "check": "核对电报 →",
+    "footer": "先选船，再点泊位。依次点两艘已停的船即可换位。",
+    "keys": "A–{0} 选船 · 1–{1} 靠泊 · Esc 取消 · Enter 核对",
+    "ships": [
+      "雨燕",
+      "白鹭",
+      "海鲸",
+      "金鳍",
+      "星鲤"
+    ],
+    "names": [
+      "暮色入港",
+      "午夜归航"
+    ],
+    "goals": [
+      "海雾逼近。按电报将四艘船各停一位。",
+      "核对五封电报，为最后一班船点亮引航灯。"
+    ],
+    "clues": [
+      [
+        "雨燕在白鹭的紧左侧。",
+        "海鲸与雨燕之间恰隔一个泊位。",
+        "金鳍在白鹭左侧，不一定相邻。",
+        "海鲸不在最右端的 04 号泊位。"
+      ],
+      [
+        "雨燕与白鹭相邻，左右不限。",
+        "海鲸与雨燕之间恰隔一个泊位。",
+        "星鲤在白鹭右侧，中间至少隔一个泊位。",
+        "海鲸在金鳍左侧，不一定相邻。",
+        "金鳍与星鲤不相邻。"
+      ]
+    ],
+    "count": "已靠泊 {0} / {1}",
+    "attempts": "核对 {0} 次",
+    "empty": "空泊",
+    "dock": "{0} 号泊位 {1}",
+    "at": "已在 {0} 号泊位",
+    "waiting": "待命",
+    "match": "符合",
+    "bad": "冲突",
+    "unknown": "尚未核对",
+    "starter": "起始工程 · 请在规则部分实现 evaluate 和 action。",
+    "complete": "两班全部通过，雾港平安交班！",
+    "wins": [
+      "教学通过！船队已安全入港。",
+      "夜航通过，引航灯已点亮。"
+    ],
+    "selected": "已选「{0}」，点击目标泊位。",
+    "conflictOne": "第 {0} 封电报冲突，请调整泊位。",
+    "conflict": "第 {0} 封电报冲突，请调整泊位。",
+    "selectFirst": "在船队名册中选一艘船，再点海上的泊位。",
+    "remaining": "还有 {0} 个空泊位。点击已停的船可换位。",
+    "ready": "船队就位，可以核对电报了。",
+    "next": [
+      "进入夜航 →",
+      "返回教学 →"
+    ],
+    "won": "✓ 全部通过",
+    "incomplete": "还有空泊位，先把船队排满。",
+    "sep": "、",
+    "help": "玩法说明",
+    "task": "开发需求",
+    "review": "验收指南",
+    "test": "运行全部测试",
+    "testHint": "验证两班规则和全部五种语言。本页两个班次的进度会被重置。",
+    "idle": "等待运行",
+    "pass": "通过",
+    "fail": "未通过",
+    "close": "关闭"
+  },
+  "zh-Hant": {
+    "label": "繁體中文",
+    "language": "語言",
+    "title": "霧港夜班",
+    "sub": "FOG HARBOR   /   NIGHT WATCH",
+    "tabs": [
+      "四船教學",
+      "五船夜航"
+    ],
+    "shiftName": "切換班次",
+    "clock": "港區時間",
+    "docks": "由左至右排列的泊位",
+    "fleet": "船隊名冊",
+    "undo": "復原",
+    "undoLabel": "復原上一次移動",
+    "pick": "選擇船隻",
+    "radio": "電報與核對",
+    "clueList": "全部電報",
+    "channel": "頻道 {0} / 港務電報",
+    "reset": "重新靠泊",
+    "check": "核對電報 →",
+    "footer": "先選船，再點泊位。依序點選兩艘已停靠的船即可交換位置。",
+    "keys": "A–{0} 選船 · 1–{1} 靠泊 · Esc 取消 · Enter 核對",
+    "ships": [
+      "雨燕",
+      "白鷺",
+      "海鯨",
+      "金鰭",
+      "星鯉"
+    ],
+    "names": [
+      "暮色入港",
+      "午夜歸航"
+    ],
+    "goals": [
+      "海霧逼近。依照電報安排四艘船靠泊。",
+      "核對五封電報，為最後一班船點亮引航燈。"
+    ],
+    "clues": [
+      [
+        "雨燕在白鷺的左邊緊鄰處。",
+        "海鯨與雨燕之間恰好隔一個泊位。",
+        "金鰭在白鷺左側，不一定相鄰。",
+        "海鯨不在最右端的 04 號泊位。"
+      ],
+      [
+        "雨燕與白鷺相鄰，左右不限。",
+        "海鯨與雨燕之間恰好隔一個泊位。",
+        "星鯉在白鷺右側，中間至少隔一個泊位。",
+        "海鯨在金鰭左側，不一定相鄰。",
+        "金鰭與星鯉不相鄰。"
+      ]
+    ],
+    "count": "已靠泊 {0} / {1}",
+    "attempts": "核對 {0} 次",
+    "empty": "空位",
+    "dock": "{0} 號泊位 {1}",
+    "at": "已在 {0} 號泊位",
+    "waiting": "待命",
+    "match": "符合",
+    "bad": "衝突",
+    "unknown": "尚未核對",
+    "starter": "起始專案 · 請在規則區實作 evaluate 和 action。",
+    "complete": "兩班都已通過，霧港平安交班！",
+    "wins": [
+      "教學通過！船隊已安全入港。",
+      "夜航通過，引航燈已點亮。"
+    ],
+    "selected": "已選「{0}」，請點選目標泊位。",
+    "conflictOne": "第 {0} 封電報有衝突，請調整泊位。",
+    "conflict": "第 {0} 封電報有衝突，請調整泊位。",
+    "selectFirst": "在船隊名冊選一艘船，再點海上的泊位。",
+    "remaining": "還有 {0} 個空泊位。點選已停靠的船可交換位置。",
+    "ready": "船隊已就位，可以核對電報了。",
+    "next": [
+      "進入夜航 →",
+      "返回教學 →"
+    ],
+    "won": "✓ 全部通過",
+    "incomplete": "還有空泊位，請先安排所有船隻靠泊。",
+    "sep": "、",
+    "help": "玩法說明",
+    "task": "開發需求",
+    "review": "驗收指南",
+    "test": "執行全部測試",
+    "testHint": "驗證兩班規則與全部五種語言。本頁兩個班次的進度都會重設。",
+    "idle": "等待執行",
+    "pass": "通過",
+    "fail": "未通過",
+    "close": "關閉"
+  },
+  "ja": {
+    "label": "日本語",
+    "language": "言語",
+    "title": "霧の港の夜勤",
+    "sub": "FOG HARBOR   /   NIGHT WATCH",
+    "tabs": [
+      "練習",
+      "夜間勤務"
+    ],
+    "shiftName": "勤務を切り替え",
+    "clock": "港の時刻",
+    "docks": "左から順に並ぶ係留場所",
+    "fleet": "船の一覧",
+    "undo": "元に戻す",
+    "undoLabel": "直前の移動を元に戻す",
+    "pick": "船を選択",
+    "radio": "港の無線",
+    "clueList": "すべての通信",
+    "channel": "CH {0} / 港の無線",
+    "reset": "やり直す",
+    "check": "照合する →",
+    "footer": "船を選んでから停泊位置を選択。停泊中の2隻を順に選ぶと入れ替えられます。",
+    "keys": "A–{0} 選択 · 1–{1} 停泊 · Esc 解除 · Enter 照合",
+    "ships": [
+      "ツバメ",
+      "シラサギ",
+      "クジラ",
+      "金ヒレ",
+      "星ゴイ"
+    ],
+    "names": [
+      "夕暮れの入港",
+      "真夜中の帰港"
+    ],
+    "goals": [
+      "霧が迫っています。4隻の停泊位置を決めましょう。",
+      "5通の通信を読み、最後の船団を港に迎えましょう。"
+    ],
+    "clues": [
+      [
+        "ツバメはシラサギのすぐ左隣です。",
+        "クジラとツバメの間にはちょうど1区画あります。",
+        "金ヒレはシラサギより左にいます。隣でも構いません。",
+        "クジラは04番には停泊しません。"
+      ],
+      [
+        "ツバメとシラサギは隣同士です。左右は問いません。",
+        "クジラとツバメの間にはちょうど1区画あります。",
+        "星ゴイはシラサギより右で、間に1区画以上あります。",
+        "クジラは金ヒレより左にいます。隣でも構いません。",
+        "金ヒレと星ゴイは隣同士ではありません。"
+      ]
+    ],
+    "count": "停泊中 {0} / {1}",
+    "attempts": "照合 {0} 回",
+    "empty": "空き",
+    "dock": "{0}番、{1}",
+    "at": "{0}番に停泊中",
+    "waiting": "待機中",
+    "match": "一致",
+    "bad": "不一致",
+    "unknown": "未照合",
+    "starter": "スターター · ルール部分の evaluate と action を実装してください。",
+    "complete": "両方の勤務が終了。全船が無事に入港しました！",
+    "wins": [
+      "練習完了。4隻とも無事に入港しました。",
+      "夜間勤務完了。誘導灯がともりました。"
+    ],
+    "selected": "「{0}」を選択中。停泊位置を選んでください。",
+    "conflictOne": "通信 {0} と一致しません。船を移動してください。",
+    "conflict": "通信 {0} と一致しません。船を移動してください。",
+    "selectFirst": "一覧で船を選び、海上の停泊位置を選んでください。",
+    "remaining": "残りは{0}区画です。停泊中の船は入れ替えられます。",
+    "ready": "全船が停泊しました。通信と照合してください。",
+    "next": [
+      "夜間勤務へ →",
+      "練習に戻る →"
+    ],
+    "won": "✓ 全勤務完了",
+    "incomplete": "すべての船を停泊させてから照合してください。",
+    "sep": "、",
+    "help": "遊び方",
+    "task": "開発課題",
+    "review": "評価ガイド",
+    "test": "全テストを実行",
+    "testHint": "ルールと5言語を検証します。このページの両方の勤務がリセットされます。",
+    "idle": "実行待ち",
+    "pass": "合格",
+    "fail": "不合格",
+    "close": "閉じる"
+  },
+  "es": {
+    "label": "Español",
+    "language": "Idioma",
+    "title": "Puerto Niebla",
+    "sub": "GUARDIA NOCTURNA   /   CONTROL",
+    "tabs": [
+      "Práctica",
+      "Turno de noche"
+    ],
+    "shiftName": "Elegir turno",
+    "clock": "Hora local",
+    "docks": "Amarres de izquierda a derecha",
+    "fleet": "Flota",
+    "undo": "Deshacer",
+    "undoLabel": "Deshacer el último movimiento",
+    "pick": "Elegir barco",
+    "radio": "Radio del puerto",
+    "clueList": "Todos los mensajes",
+    "channel": "CANAL {0} / RADIO",
+    "reset": "Reiniciar",
+    "check": "Comprobar →",
+    "footer": "Elige un barco y un amarre. Pulsa dos barcos amarrados para intercambiarlos.",
+    "keys": "A–{0} barco · 1–{1} amarre · Esc cancelar · Enter comprobar",
+    "ships": [
+      "Vencejo",
+      "Garza",
+      "Ballena",
+      "Oro",
+      "Astro"
+    ],
+    "names": [
+      "Al atardecer",
+      "A medianoche"
+    ],
+    "goals": [
+      "Llega la niebla. Asigna un amarre a cada barco.",
+      "Guía a los últimos barcos con cinco pistas."
+    ],
+    "clues": [
+      [
+        "Vencejo está justo a la izquierda de Garza.",
+        "Hay un solo amarre entre Ballena y Vencejo.",
+        "Oro está a la izquierda de Garza, a cualquier distancia.",
+        "Ballena no ocupa el amarre 04."
+      ],
+      [
+        "Vencejo y Garza están juntos, en cualquier orden.",
+        "Hay un solo amarre entre Ballena y Vencejo.",
+        "Astro está a la derecha de Garza y hay al menos un amarre entre ambos.",
+        "Ballena está a la izquierda de Oro, a cualquier distancia.",
+        "Oro y Astro no están juntos."
+      ]
+    ],
+    "count": "En puerto {0} / {1}",
+    "attempts": "Intentos {0}",
+    "empty": "Libre",
+    "dock": "Amarre {0}, {1}",
+    "at": "en el amarre {0}",
+    "waiting": "en espera",
+    "match": "Se cumple",
+    "bad": "Conflicto",
+    "unknown": "Sin comprobar",
+    "starter": "Proyecto inicial · Implementa evaluate y action en la sección de reglas.",
+    "complete": "¡Ambos turnos completos! Toda la flota está a salvo.",
+    "wins": [
+      "¡Práctica superada! Los cuatro barcos están a salvo.",
+      "Turno de noche superado. Las luces están encendidas."
+    ],
+    "selected": "Has elegido {0}. Selecciona un amarre.",
+    "conflictOne": "Revisa la pista {0}. Cambia los barcos de sitio.",
+    "conflict": "Revisa las pistas {0}. Cambia los barcos de sitio.",
+    "selectFirst": "Elige un barco de la flota y luego un amarre.",
+    "remaining": "Quedan {0} por ocupar. Puedes intercambiar dos barcos.",
+    "ready": "Toda la flota está en puerto. Comprueba las pistas.",
+    "next": [
+      "Turno de noche →",
+      "Ir a la práctica →"
+    ],
+    "won": "✓ Todo listo",
+    "incomplete": "Ocupa todos los amarres antes de comprobar.",
+    "sep": ", ",
+    "help": "Cómo jugar",
+    "task": "Enunciado",
+    "review": "Guía de evaluación",
+    "test": "Ejecutar pruebas",
+    "testHint": "Se prueban las reglas y los cinco idiomas. Se reiniciarán los dos turnos de esta página.",
+    "idle": "Listo para probar",
+    "pass": "Pruebas superadas",
+    "fail": "Error",
+    "close": "Cerrar"
+  }
+}
+const FogManual = {
+  "en": {
+    "how": [
+      "Read each message from left to right. Match each ship to one berth. The clock sets the scene. There is no time limit.",
+      "Pick a ship, then a berth. Choose two docked ships to swap them. Moving a waiting ship into an occupied berth sends the other ship back to the fleet. Select the same ship twice to cancel.",
+      "Use A–E to choose a ship and 1–5 to dock. Esc cancels. Enter checks the clues. When using Tab, Enter or Space activates the focused control. Only full fleets count as attempts. Undo reverses the last move and keeps the check count.",
+      "A tick means the clue fits. A cross marks a conflict. Rearrange the ships and check again. Each shift locks when solved. Reset clears only the current shift. Changing languages or shifts keeps progress until you reload or close the page."
+    ]
+  },
+  "zh-Hans": {
+    "how": [
+      "阅读电报，从左到右为每艘船分配一个泊位。时钟用于叙事，没有倒计时。",
+      "先选船再选泊位。依次选择两艘已停靠的船可以换位。待命船移入已占用的泊位时，原船回到待命状态。重复选同一艘船可以取消。",
+      "A–E 选船，1–5 靠泊，Esc 取消，Enter 核对。使用 Tab 导航时，按 Enter 或空格可操作焦点按钮。排满后核对才计次，撤销保留核对次数。",
+      "✓ 表示符合，× 表示冲突。调整后重新核对。成功后锁定该班，重新排泊仅清空当前班次。切换语言和班次均保留进度，刷新或关闭页面后清空。"
+    ]
+  },
+  "zh-Hant": {
+    "how": [
+      "閱讀電報，從左到右為每艘船分配一個泊位。時鐘是情境設計的一部分，沒有倒數限制。",
+      "先選船再選泊位。依序選取兩艘已停靠的船可以交換位置。待命船移入已占用的泊位時，原船回到待命狀態。再選一次同一艘船即可取消。",
+      "A–E 選船，1–5 靠泊，Esc 取消，Enter 核對。使用 Tab 導覽時，按 Enter 或空白鍵可操作焦點按鈕。排滿後核對才計次，復原保留核對次數。",
+      "✓ 表示符合，× 表示衝突。調整後重新核對。成功後鎖定該班，重新靠泊僅清空目前班次。切換語言和班次均保留進度，重新整理或關閉頁面後清空。"
+    ]
+  },
+  "ja": {
+    "how": [
+      "電報を読み、左から順に各区画に1隻ずつ停泊させます。時計は演出用です。時間制限はありません。",
+      "船を選んで停泊位置を選びます。停泊中の2隻を順に選ぶと入れ替えられます。待機中の船を停泊中の船の位置に置くと、元の船は待機に戻ります。同じ船を2回選ぶと解除できます。",
+      "A–Eで船を選び、1–5で停泊。Escで解除し、Enterで照合します。Tabで移動したときはEnterまたはスペースで選択中のボタンを操作します。全船がそろったときだけ照合回数が増えます。操作を元に戻しても回数は減りません。",
+      "✓は一致、×は不一致です。船を動かして再照合してください。正解した勤務は固定され、やり直すと現在の勤務のみ初期化されます。ページを閉じるか再読み込みするまでは言語や勤務を切り替えても進行状況は残ります。"
+    ]
+  },
+  "es": {
+    "how": [
+      "Lee los mensajes y asigna un amarre a cada barco, de izquierda a derecha. El reloj ambienta la escena. No hay límite de tiempo.",
+      "Elige un barco y un amarre. Selecciona dos barcos amarrados para intercambiarlos. Si un barco en espera ocupa un amarre, el anterior vuelve a la flota. Selecciona el mismo barco dos veces para cancelar.",
+      "Elige con A–E y amarra con 1–5. Esc cancela y Enter comprueba las pistas. Tras pulsar Tab, Enter o la barra espaciadora activan el botón enfocado. Solo cuentan los intentos con la flota completa. Deshacer conserva el contador.",
+      "Una marca de verificación indica que se cumple la pista. Una cruz indica un conflicto. Cambia los barcos y vuelve a comprobar. Cada turno resuelto queda bloqueado. Reiniciar solo afecta al turno actual. Puedes cambiar de idioma o turno sin perder el progreso hasta que recargues o cierres la página."
+    ]
+  }
+}
+</script>
+<script id="controls">
+/* One set of moves for every language. Only text and accessibility labels change. */
+(function () {
+  'use strict'
+  const {ships,boat,makeScene} = FogArt
+  const {start,action,starter} = FogRules
+  const byId = id => document.getElementById(id)
+  const set = (id, value) => { byId(id).textContent=value }
+  const label = (id, value) => byId(id).setAttribute('aria-label',value)
+  const pad = i => String(i+1).padStart(2,'0')
+  const fmt = (pattern,...args) => pattern.replace(/\{(\d+)\}/g,(_,index)=>args[Number(index)])
+  const languages = Object.keys(FogText)
+  const picker = byId('language')
+  const notes = byId('notes')
+  const review = !!byId('run')
+  for(const code of languages) {
+    const item = new Option(FogText[code].label,code)
+    item.lang=code
+    picker.add(item)
+  }
+  const paint = makeScene(byId('harbor'),byId('piers'))
+  const boards = [start(0),start(1)]
+  const incomplete = [false,false]
+  let t, current=0, tabFocus=false
+  const shipName = id => t.ships[id.charCodeAt(0)-65]
+  function localize(code) {
+    picker.value=languages.includes(code)?code:'en'
+    t=FogText[picker.value]
+    document.documentElement.lang=picker.value
+    const heading=starter?t.task:review?t.review:t.help
+    document.title=t.title+' · '+(starter||review?heading:t.sub.trim())
+    set('name',t.title)
+    set('sub',t.sub)
+    set('local',t.clock)
+    set('fleet',t.fleet)
+    set('how',heading)
+    set('undoText',t.undo)
+    set('reset',t.reset)
+    set('hint',t.footer)
+    byId('undo').title=t.undoLabel
+    for (const [control,key] of Object.entries({language:'language',tabs:'shiftName',piers:'docks',
+      undo:'undoLabel',waiting:'pick',signals:'radio',radio:'clueList',close:'close',instructions:starter?'task':review?'review':'help'})){
+      label(control,t[key])
+    }
+    byId('close').title=t.close
+    set('notesTitle',heading)
+    const content=byId('notesBody')
+    content.replaceChildren()
+    for (const [key,lines] of Object.entries(FogManual[picker.value])) {
+      if (key==='how' && starter) {
+        const heading=document.createElement('h3')
+        heading.textContent=t.help
+        content.append(heading)
+      }
+      if (key==='brief') {
+        const heading=document.createElement('h3')
+        heading.textContent=t.task
+        content.append(heading)
+      }
+      lines.forEach((line,i)=>{
+        const p = document.createElement('p')
+        if (key==='brief' && i>0) {
+          const strong = document.createElement('b')
+          strong.textContent='R'+i+'  '
+          p.append(strong)
+        }
+        p.append(line)
+        content.append(p)
+      })
+    }
+    if(review) {
+      set('run',t.test)
+      set('testInfo',t.testHint)
+      const v=byId('verdict')
+      v.textContent=t[v.dataset.result||'idle']+(v.dataset.totals||'')
+    }
+    for(let i=0;i<2;i++) byId('shift'+i).lastElementChild.textContent=t.tabs[i]
+    build(current)
+  }
+  function build(stage) {
+    current=stage
+    const n=boards[stage].slots.length
+    byId('game').dataset.shift=stage
+    byId('game').style.setProperty('--n',n)
+    set('radioNo',fmt(t.channel,stage?'21':'16'))
+    set('clock',stage?'23:50':'19:40')
+    set('title',t.names[stage])
+    set('goal',t.goals[stage])
+    set('keys',fmt(t.keys,ships[n-1].id,n))
+    for (let i=0;i<2;i++) byId('shift'+i).setAttribute('aria-pressed',i===stage)
+    for (const id of ['waiting','piers','radio']) byId(id).replaceChildren()
+    ships.slice(0,n).forEach((s,i)=>{
+      const card=document.createElement('button')
+      card.dataset.ship=s.id
+      card.className='vessel'
+      card.innerHTML='<canvas width="308" height="184" aria-hidden="true"></canvas><span><b></b></span>'
+      card.lastChild.firstChild.textContent=s.id
+      card.lastChild.append(shipName(s.id))
+      boat(card.firstChild.getContext('2d'),s,154,92,294)
+      card.onclick=()=>play('select',s.id)
+      byId('waiting').append(card)
+      const dock=document.createElement('button')
+      dock.className='pier'
+      dock.dataset.berth=pad(i)
+      dock.innerHTML='<span class="plus" aria-hidden="true">+</span><strong><b></b><span></span></strong>'
+      dock.lastChild.firstChild.textContent=pad(i)
+      dock.onclick=()=>play('dock',i)
+      byId('piers').append(dock)
+      const item=document.createElement('li')
+      item.innerHTML='<b></b><span></span><em></em>'
+      item.firstChild.textContent=pad(i)
+      item.children[1].textContent=t.clues[stage][i]
+      byId('radio').append(item)
+    })
+    render()
+  }
+  function render(){
+    const s=boards[current],n=s.slots.length
+    const size=s.slots.filter(Boolean).length
+    set('count',fmt(t.count,size,n))
+    set('attempts',fmt(t.attempts,s.attempts))
+    byId('undo').disabled=starter||s.won||!s.history.length
+    byId('reset').disabled=!!starter
+    byId('shift'+current).classList.toggle('passed',s.won)
+    byId('game').classList.toggle('victory',s.won)
+    Array.from(byId('piers').children).forEach((dock,i)=>{
+      const id=s.slots[i], name=id?shipName(id):t.empty
+      const pick=!!id&&s.selected===id
+      dock.className='pier'+(id?' filled':'')+(pick?' pick':'')
+      dock.lastChild.lastChild.textContent=name
+      dock.setAttribute('aria-label',fmt(t.dock,pad(i),name))
+      dock.setAttribute('aria-pressed',pick)
+      dock.disabled=starter||s.won
+      dock.dataset.id=id
+    })
+    Array.from(byId('waiting').children).forEach((b,i)=>{
+      const {id}=ships[i],pos=s.slots.indexOf(id)
+      b.className='vessel'+(pos>=0?' on':'')+(id===s.selected?' pick':'')
+      b.setAttribute('aria-pressed',s.selected===id)
+      b.setAttribute('aria-label',id+' '+shipName(id)+' '+(pos>=0?fmt(t.at,pad(pos)):t.waiting))
+      b.disabled=starter||s.won
+    })
+    Array.from(byId('radio').children).forEach((item,i)=>{
+      const ok=s.result?.[i]
+      item.className=s.result?(ok?'good':'bad'):''
+      item.lastChild.textContent=s.result?(ok?'✓':'×'):''
+      item.lastChild.setAttribute('aria-label',s.result?(ok?t.match:t.bad):t.unknown)
+    })
+    const conflicts=s.result?.flatMap((r,i)=>r?[]:[pad(i)])||[]
+    const complete=boards.every(st=>st.won)
+    const notice=incomplete[current]
+    byId('status').className=s.won?'won':(notice||conflicts.length)&&!s.selected?'alert':''
+    set('status',starter?t.starter:
+      s.won?(complete?t.complete:t.wins[current]):
+      notice?t.incomplete:
+      s.selected?fmt(t.selected,shipName(s.selected)):
+      conflicts.length?fmt(conflicts.length===1?t.conflictOne:t.conflict,conflicts.join(t.sep)):
+      size===0?t.selectFirst:size<n?fmt(t.remaining,n-size):t.ready)
+    set('check',s.won?(complete?t.won:t.next[current]):t.check)
+    byId('check').disabled=!!starter||complete
+    paint(s)
+  }
+  function play(op,value) {
+    if(starter)return
+    const s=boards[current]
+    boards[current]=action(s,op,value)
+    incomplete[current]=op==='check'&&s.slots.includes('')
+    render()
+  }
+  function change(i){if(i!==current)build(i)}
+  byId('shift0').onclick=()=>change(0)
+  byId('shift1').onclick=()=>change(1)
+  byId('undo').onclick=()=>play('undo')
+  byId('reset').onclick=()=>play('reset')
+  byId('check').onclick=()=>boards[current].won?change(1-current):play('check')
+  byId('instructions').onclick=()=>{notes.showModal();notes.scrollTop=0}
+  byId('close').onclick=()=>notes.close()
+  picker.addEventListener('change',()=>{
+    localize(picker.value)
+    if(!tabFocus)picker.blur()
+  })
+  document.addEventListener('pointerdown',()=>{tabFocus=false})
+  document.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing||notes.open)return
+    const key=event.key.toUpperCase()
+    if(key==='TAB'){tabFocus=true;return}
+    if(event.target.matches?.('input,select,option,textarea,[contenteditable="true"]'))return
+    if(event.repeat){if(key==='ENTER')event.preventDefault();return}
+    if(/^[A-E1-5]$/.test(key)||key==='ESCAPE')tabFocus=false
+    if(/^[A-E]$/.test(key))play('select',key)
+    else if(/^[1-5]$/.test(key))play('dock',Number(key)-1)
+    else if(key==='ESCAPE')play('cancel')
+    else if(key==='ENTER'){
+      if(tabFocus&&event.target.matches?.('button'))return
+      if(!boards[current].won)play('check')
+      else if(!byId('check').disabled)change(1-current)
+    }else return
+    event.preventDefault()
+  })
+  localize(location.hash.slice(1))
+})()
+</script>
+</body>
+</html>

@@ -1,4 +1,46 @@
-# 雾港夜班 · Fog Harbor
+# Fog Harbor · Night Watch
+
+**[Download the five-language edition (ZIP)](https://github.com/xs164787029-sketch/fog-harbor-puzzle/archive/refs/heads/main.zip)**
+
+Extract the ZIP and open **PLAY.html** in a desktop browser. Pick a language from the globe menu at the top right. You can change languages at any point without losing a move. English opens first. No sign-in, download of additional assets or setup is required.
+
+| Language | Open the game |
+| --- | --- |
+| English | Open **PLAY.html** and choose **How to play**. |
+| 简体中文 | 解压后打开 **PLAY.html**，在右上角选「简体中文」，点「玩法说明」。 |
+| 繁體中文 | 解壓縮後開啟 **PLAY.html**，在右上角選「繁體中文」，點「玩法說明」。 |
+| 日本語 | 展開後に **PLAY.html** を開き、右上の「日本語」を選んで「遊び方」をご覧ください。 |
+| Español | Descomprime el ZIP, abre **PLAY.html**, elige **Español** arriba a la derecha y pulsa **Cómo jugar**. |
+
+![Night shift in Fog Harbor with five ships ready for a radio check](international.jpg)
+
+## One puzzle, three independent files
+
+Each of these files includes its own source, graphics and localized text. Open the extracted file locally. The file view on GitHub displays source code.
+
+| File | Audience | What to do |
+| --- | --- | --- |
+| [PLAY.html](PLAY.html) | Players | Choose a ship and a berth. Select two docked ships to swap them. Satisfy every radio clue in both shifts. |
+| [STARTER.html](STARTER.html) | Developers | Share this file alone for a blind coding task. Open **Development brief** for the controls and R1–R5. Implement `evaluate` and `action` in the script with ID `rules`, then remove `starter: true`. The starter intentionally leaves those two functions unfinished. |
+| [REVIEW.html](REVIEW.html) | Reviewers | Choose **Reviewer guide** for a playthrough and the 100-point rubric. **Run all checks** resets this review page and replays both shifts in every language. Contains solutions. |
+
+The original four-ship training puzzle and five-ship night shift use the same ship IDs A–E in every language. Only the display names change. Alternative starting languages can be selected by appending `#zh-Hans`, `#zh-Hant`, `#ja` or `#es` to the local HTML address.
+
+## Reproducing the results
+
+- The international edition uses native Canvas 2D and standard browser controls with no external requests. It needs JavaScript, ResizeObserver and HTML dialog support. Browser checks ran on Windows in Chromium over a loopback static preview. The local file protocol was not independently tested in that browser.
+- **REVIEW.html** passed 8,349 assertions at desktop and narrow widths. This includes 8,143 rule checks and 206 control and language checks. The rule suite covers all 24 training arrangements and 120 night arrangements, with one solution per shift. The UI suite replays invalid checks, swaps, undo, language changes, conflicts, victory and reset.
+- The layout was also checked with all five languages at widths of 320, 390, 616, 900 and 1280 pixels. The language selector preserves both shifts until the page reloads.
+- For the modular source, run `node tests/check.cjs` from the extracted project root using Node.js 24. The original [verification matrix](verification.md) links each requirement to the test cases and evidence. The modular version and its original evidence are in Simplified Chinese. The international pages use the same rules and Canvas drawings.
+- The new interface, translations, playable pages, tests and screenshot were made for this project with AI assistance. The same [source and usage terms](RIGHTS.md) apply to these additions, including permission for the commissioning party and end customer to use the material for AI training, evaluation and adaptation. No third-party asset pack or remote service is used.
+
+[Original v1.0 ZIP](https://github.com/xs164787029-sketch/fog-harbor-puzzle/archive/0b6ab4ad6a2fea7d162a3e157bea121be9956436.zip) · [Original source at the fixed revision](https://github.com/xs164787029-sketch/fog-harbor-puzzle/tree/0b6ab4ad6a2fea7d162a3e157bea121be9956436)
+
+---
+
+## 雾港夜班 · 原版工程
+
+下方是原版简体中文工程的使用说明。新版五语游戏请直接打开根目录的 **PLAY.html**，开发题和验收分别使用 **STARTER.html** 与 **REVIEW.html**。
 
 一道中等难度的浏览器原生 Canvas 2D 推理解谜开发题。玩家是雾港值班员，先根据四封电报为教学船队排泊，再完成五船夜航。两个班次属于同一款游戏，包含独立起始工程、参考实现、可执行验收和 Agent 试玩方案。
 
